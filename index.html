@@ -3,255 +3,499 @@
 <head>
 <meta charset="utf-8">
 <title>Thói quen</title>
-<meta name="claude:search" content="Ứng dụng theo dõi thói quen trên điện thoại bằng tiếng Việt. Người dùng tick thói quen hằng ngày, hằng tuần, hằng tháng, thêm việc vui, xem tuần và tháng dạng lưới và chuỗi ngày liên tiếp. Giao diện sáng tối gọn gàng, giống bullet journal habit tracker.">
+<meta name="claude:search" content="Ứng dụng theo dõi thói quen trên điện thoại bằng tiếng Việt. Người dùng tick thói quen hằng ngày, tuần, tháng, xem lịch và thống kê, ghi giấc ngủ bằng biểu đồ đường, tâm trạng, mục tiêu có tiến độ, sao lưu và khôi phục dữ liệu. Giao diện thẻ bo tròn, sáng tối, giống bullet journal habit tracker.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f766e">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#fbfaf7;--card:#ffffff;--ink:#1f2328;--mute:#5c636b;--line:#d9d6cf;--ok:#0f766e;--okt:#ffffff;--soft:#e3f1ee;--warn:#b42318}
-@media (prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1d2226;--ink:#eceff1;--mute:#a3acb4;--line:#343b41;--ok:#5eead4;--okt:#0b2b27;--soft:#1c3a36;--warn:#ff8a80}}
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1b1f23;--mute:#5a626a;--line:#e0ddd5;--ok:#0f766e;--okt:#fff;--soft:#e2f0ed;--warn:#b42318;--sh:0 1px 2px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1214;--card:#1a1f23;--ink:#eceff1;--mute:#a0a9b1;--line:#2e353b;--ok:#5eead4;--okt:#062b27;--soft:#17332f;--warn:#ff8a80;--sh:none}}
+:root[data-theme=dark]{--bg:#0f1214;--card:#1a1f23;--ink:#eceff1;--mute:#a0a9b1;--line:#2e353b;--ok:#5eead4;--okt:#062b27;--soft:#17332f;--warn:#ff8a80;--sh:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-button{font:inherit;color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
 <style>
-#app{max-width:520px;margin:0 auto;padding:16px}
-h1{font-size:26px;margin:0;letter-spacing:-.5px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.nav{display:flex;gap:6px}
-.nb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
-.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
-.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 18px}
-.bar i{display:block;height:100%;background:var(--ok)}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:20px 0 8px}
-.row{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;width:100%;text-align:left}
-.ck{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--okt)}
-.on .ck{background:var(--ok);border-color:var(--ok)}
-.on .tx{color:var(--mute);text-decoration:line-through}
-.tx{flex:1}
-.st{font-size:13px;color:var(--mute);white-space:nowrap}
+#app{max-width:520px;margin:0 auto;padding:18px 16px}
+h1{font-size:28px;margin:0;letter-spacing:-.6px;line-height:1.15}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:22px 2px 8px;display:flex;justify-content:space-between;font-weight:700}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.hero{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.ringw{position:relative;width:84px;height:84px;flex:none}
+.ringw svg{width:84px;height:84px}
+.ringw b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.msg{margin:6px 0 0;font-weight:600;color:var(--ok)}
+.strip{display:flex;align-items:stretch;gap:4px;margin-bottom:6px}
+.strip .nb{width:34px;height:auto;border-radius:10px;font-size:20px;flex:none}
+.dy{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:12px;border:1px solid transparent;background:none;font-size:12px;color:var(--mute)}
+.dy b{font-size:16px;color:var(--ink)}
+.dy i{display:block;height:4px;width:70%;border-radius:2px;background:linear-gradient(to right,var(--ok) var(--p),var(--line) var(--p))}
+.dy.on{background:var(--ok);color:var(--okt)}
+.dy.on b{color:var(--okt)}
+.dy.on i{background:linear-gradient(to right,var(--okt) var(--p),rgba(127,127,127,.4) var(--p))}
+.dy.td:not(.on){border-color:var(--ok)}
+.nb{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;padding:0 8px}
+.hb{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;width:100%;text-align:left;box-shadow:var(--sh);flex:1;min-width:0}
+.rw{display:flex;gap:6px;margin-bottom:8px;align-items:stretch}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center;color:transparent;transition:transform .15s,background .15s}
+.ck svg{width:16px;height:16px}
+.hb.on .ck{background:var(--ok);border-color:var(--ok);color:var(--okt);transform:scale(1.06)}
+.hb.on .tx{color:var(--mute);text-decoration:line-through}
+.tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.chip{font-size:12px;color:var(--mute);white-space:nowrap;background:var(--bg);border-radius:20px;padding:2px 9px}
+.xb{width:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:15px}
+.moods{display:flex;gap:6px;margin-bottom:10px}
+.md{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:24px;padding:0}
+.md.on{border-color:var(--ok);background:var(--soft)}
+textarea,.fl input,.fl select{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;resize:vertical;min-height:48px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);margin-bottom:10px}
 .add{display:flex;gap:8px;margin-top:4px}
-.add input,.add select{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:inherit}
-.add select{flex:none}
-.btn{height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--ok);color:var(--okt);font-weight:700}
-.btn.o{background:none;border:1px solid var(--warn);color:var(--warn);height:40px}
-.empty{color:var(--mute);font-size:14px;padding:4px 2px}
+.add input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+.btn{height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--ok);color:var(--okt);font-weight:700}
+.btn.g{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.o{background:none;border:1px solid var(--warn);color:var(--warn)}
+.btn.s{height:40px;padding:0 12px;font-size:14px}
+.empty{color:var(--mute);font-size:14px;padding:6px 2px;margin:0}
+.es{text-align:center;padding:26px 14px}
+.es p{margin:0 0 14px;color:var(--mute)}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{flex:1;height:40px;border:0;border-radius:10px;background:none;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.seg.pills{background:none;padding:0;margin-bottom:6px}
+.seg.pills label{flex:1}
+.seg.pills input{position:absolute;opacity:0;pointer-events:none}
+.seg.pills span{display:grid;place-items:center;height:44px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;font-weight:600;color:var(--mute)}
+.seg.pills input:checked+span{border-color:var(--ok);background:var(--soft);color:var(--ink)}
+.seg.pills input:focus-visible+span{outline:2px solid var(--ok)}
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.nt{font-weight:700;text-align:center;flex:1}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
 th{font-size:12px;color:var(--mute);font-weight:600;padding:4px 0}
-th.hn{width:34%;text-align:left}
+th.hn{width:33%;text-align:left}
+th.t{color:var(--ok)}
 td{padding:3px 0;text-align:center}
 td.n{text-align:left;font-size:14px;padding-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.c{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);padding:0;font-weight:800;color:var(--okt)}
+.c{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);padding:0;color:var(--okt);font-weight:800}
 .c.on{background:var(--ok);border-color:var(--ok)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
 .ch b{font-size:16px}
+.st{font-size:13px;color:var(--mute)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal button{height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px;padding:0;color:var(--mute)}
+.cal button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:13px;padding:0;color:var(--mute)}
 .cal button.on{background:var(--ok);border-color:var(--ok);color:var(--okt);font-weight:700}
-.cal i{height:38px}
+.cal i{height:40px}
 .wk{display:flex;flex-wrap:wrap;gap:6px}
-.wk button{min-width:62px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--mute)}
+.wk button{min-width:64px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--mute)}
 .wk button.on{background:var(--ok);border-color:var(--ok);color:var(--okt);font-weight:700}
-.del{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;min-height:52px}
-.del .tx{flex:1}
-.tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-.x{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--warn);font-size:14px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;height:60px;border:0;background:none;font-size:13px;color:var(--mute);font-weight:600}
-nav button.a{color:var(--ok);box-shadow:inset 0 3px 0 var(--ok)}
-.sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.sl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
-.sl input,.sl select{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:inherit}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.heat span{aspect-ratio:1;border-radius:7px;background:var(--line);display:grid;place-items:center;font-size:11px;color:var(--mute);overflow:hidden;position:relative}
+.heat span i{position:absolute;inset:0;background:var(--ok)}
+.heat span em{position:relative;font-style:normal}
+.heat .lb{background:none;aspect-ratio:auto;font-size:12px;font-weight:600}
+.pb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.pb i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.sr{margin-bottom:14px}
+.sr:last-child{margin-bottom:0}
+.sr .ch{margin-bottom:6px}
 .big{font-size:28px;font-weight:800;letter-spacing:-.5px}
-.chart{display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:8px}
-.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mute);gap:4px}
-.chart i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--ok);min-height:3px}
-.chart i.z{background:var(--line)}
-.note{font-size:13px;color:var(--mute);margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl.sl{margin-bottom:10px}
+.gc .pb{margin:8px 0 10px;height:10px}
+.gact{display:flex;gap:6px;align-items:center}
+.gact .btn{flex:1}
+.li{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;min-height:52px}
+.li .tx{flex:1}
+.tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);padding:0}
+.note{font-size:13px;color:var(--mute);margin:8px 2px}
+.ban{display:flex;flex-direction:column;gap:10px;background:var(--soft);border:1px solid var(--ok);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.ban p{margin:0;font-size:14px}
+.ban div{display:flex;gap:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;height:62px;border:0;background:none;font-size:11px;color:var(--mute);font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:23px;height:23px}
+nav button.a{color:var(--ok)}
+.fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--ok);color:var(--okt);font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:4}
+.bk{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 14px;font-size:20px}
+.acts{display:flex;gap:8px;margin-top:6px}
+.acts .btn{flex:1}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:496px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:10px;z-index:30;font-size:14px}
+.toast span{flex:1}
+.toast button{border:0;background:none;color:var(--bg);font-weight:800;text-decoration:underline;height:36px;padding:0 6px}
 </style>
 <div id="app"></div>
-<nav id="nav"></nav>
+<button class="fab" id="fab" aria-label="Thêm thói quen" hidden>+</button>
+<nav id="nav" aria-label="Chuyển tab"></nav>
+<div id="sheet"></div>
+<div id="toast"></div>
+<input type="file" id="impf" accept=".json,application/json" hidden>
 <script>
 const KEY='habit-app-v1';
-const LBL={d:'Hằng ngày',w:'Hằng tuần',m:'Hằng tháng'};
-let S=null;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.habits){
-  S={habits:[],log:{},fun:[],v:2};
-}
-if(!S.v){
-  ['h1','h2','h3','h4','h5','h6'].forEach(id=>{S.habits=S.habits.filter(x=>x.id!==id);delete S.log[id]});
-  S.v=2;
-}
-if(!S.sleep)S.sleep={};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const WD=['T2','T3','T4','T5','T6','T7','CN'];
+const WDF=['Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy','Chủ nhật'];
+const MOODS=[['😞','Rất tệ'],['🙁','Tệ'],['😐','Bình thường'],['🙂','Tốt'],['😄','Rất tốt']];
+const FRQ={d:'Hằng ngày',w:'Hằng tuần',m:'Hằng tháng'};
+const UNIT={d:'ngày',w:'tuần',m:'tháng'};
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const mk=(y,m,d)=>new Date(y,m,d,12);
-const mon=d=>{const x=mk(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x};
+const wdi=d=>(d.getDay()+6)%7;
+const mon=d=>{const x=mk(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-wdi(x));return x};
 const addD=(d,n)=>{const x=mk(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const WD=['T2','T3','T4','T5','T6','T7','CN'];
-const WDF=['Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy','Chủ nhật'];
 const today=()=>{const n=new Date();return mk(n.getFullYear(),n.getMonth(),n.getDate())};
-let view='today',cur=today(),pend=null;
+const prs=s=>{const p=s.split('-');return mk(+p[0],+p[1]-1,+p[2])};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+
+function norm(o){
+  const r={habits:[],log:{},fun:[],sleep:{},mood:{},goals:[],theme:'auto',lastBackup:0,snooze:'',v:3};
+  if(!o||typeof o!=='object'||!Array.isArray(o.habits))return r;
+  Object.assign(r,o);
+  if(!o.v){['h1','h2','h3','h4','h5','h6'].forEach(id=>{r.habits=r.habits.filter(x=>x.id!==id);delete r.log[id]})}
+  r.v=3;
+  ['log','sleep','mood'].forEach(k=>{if(!r[k]||typeof r[k]!=='object'||Array.isArray(r[k]))r[k]={}});
+  ['habits','fun','goals'].forEach(k=>{if(!Array.isArray(r[k]))r[k]=[]});
+  if(!['auto','light','dark'].includes(r.theme))r.theme='auto';
+  return r;
+}
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=norm(S);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let snap=null;
+function snapshot(){snap=JSON.stringify(S)}
+
+let ui={tab:'today',sub:'week',cur:today(),sheet:null,pend:null,sleepN:7,imp:null,toast:null,focus:false};
+let toastT=null;
+function toast(msg,undo){
+  ui.toast={msg:msg,undo:!!undo};
+  clearTimeout(toastT);toastT=setTimeout(()=>{ui.toast=null;drawToast()},5500);
+  drawToast();
+}
+function drawToast(){
+  const t=ui.toast;
+  document.getElementById('toast').innerHTML=t?'<div class="toast" role="status"><span>'+esc(t.msg)+'</span>'+(t.undo?'<button data-a="undo">Hoàn tác</button>':'')+'</div>':'';
+}
+
 function hkey(h,d){return h.f==='d'?iso(d):h.f==='w'?'W'+iso(mon(d)):'M'+iso(d).slice(0,7)}
 function done(h,d){return !!(S.log[h.id]&&S.log[h.id][hkey(h,d)])}
-function tog(h,d){const k=hkey(h,d);S.log[h.id]=S.log[h.id]||{};if(S.log[h.id][k])delete S.log[h.id][k];else S.log[h.id][k]=1;save()}
-function streak(h){
-  let d=today(),n=0;
-  const back=x=>h.f==='d'?addD(x,-1):h.f==='w'?addD(x,-7):mk(x.getFullYear(),x.getMonth()-1,1);
-  if(h.f==='m')d=mk(d.getFullYear(),d.getMonth(),1);
-  if(!done(h,d))d=back(d);
-  while(done(h,d)){n++;d=back(d)}
-  return n;
+function tog(h,d){const k=hkey(h,d);S.log[h.id]=S.log[h.id]||{};if(S.log[h.id][k])delete S.log[h.id][k];else S.log[h.id][k]=1;save();buzz()}
+function stepBack(h,x){return h.f==='d'?addD(x,-1):h.f==='w'?addD(x,-7):mk(x.getFullYear(),x.getMonth()-1,1)}
+function startOf(h){const t=today();return h.f==='m'?mk(t.getFullYear(),t.getMonth(),1):t}
+function streak(h){let d=startOf(h),n=0;if(!done(h,d))d=stepBack(h,d);while(done(h,d)&&n<2000){n++;d=stepBack(h,d)}return n}
+function bestStreak(h){
+  let d=startOf(h),best=0,run=0;const N=h.f==='d'?400:h.f==='w'?60:24;
+  for(let i=0;i<N;i++){if(done(h,d)){run++;if(run>best)best=run}else run=0;d=stepBack(h,d)}
+  return best;
 }
-const unit={d:'ngày',w:'tuần',m:'tháng'};
-function stTxt(h){const s=streak(h);return s>0?'🔥 '+s+' '+unit[h.f]:''}
-function habRow(h,d){
+function rate(h){
+  const N=h.f==='d'?30:h.f==='w'?8:6;let d=startOf(h),c=0;
+  for(let i=0;i<N;i++){if(done(h,d))c++;d=stepBack(h,d)}
+  return {c:c,n:N,u:h.f==='d'?'ngày':h.f==='w'?'tuần':'tháng'};
+}
+const chip=h=>{const s=streak(h);return s>0?'<span class="chip">🔥 '+s+' '+UNIT[h.f]+'</span>':''};
+const ICON_CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function hab(h,d){
   const on=done(h,d);
-  return '<button class="row'+(on?' on':'')+'" data-a="tog" data-h="'+h.id+'" data-d="'+iso(d)+'" aria-pressed="'+on+'"><span class="ck">'+(on?'✓':'')+'</span><span class="tx">'+esc(h.name)+'</span><span class="st">'+stTxt(h)+'</span></button>';
+  return '<div class="rw"><button class="hb'+(on?' on':'')+'" data-a="tog" data-h="'+h.id+'" data-d="'+iso(d)+'" aria-pressed="'+on+'"><span class="ck">'+ICON_CK+'</span><span class="tx">'+esc(h.name)+'</span>'+chip(h)+'</button></div>';
 }
-function funRows(items){
-  return items.map(f=>'<button class="row'+(f.done?' on':'')+'" data-a="fun" data-i="'+f.id+'" aria-pressed="'+!!f.done+'"><span class="ck">'+(f.done?'✓':'')+'</span><span class="tx">'+esc(f.t)+'</span></button>').join('');
+function ring(p){const c=2*Math.PI*34;return '<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--ok)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 42 42)"/></svg>'}
+function dayRatio(d){const a=S.habits.filter(h=>h.f==='d');if(!a.length)return 0;return a.filter(h=>done(h,d)).length/a.length}
+function seg(kind,opts,val){return '<div class="seg" role="group">'+opts.map(o=>'<button data-a="seg" data-k="'+kind+'" data-v="'+o[0]+'" class="'+(String(val)===String(o[0])?'on':'')+'" aria-pressed="'+(String(val)===String(o[0]))+'">'+o[1]+'</button>').join('')+'</div>'}
+function navrow(label,p,n){return '<div class="navrow"><button class="nb" data-a="'+p+'" aria-label="Trước">‹</button><div class="nt">'+label+'</div><button class="nb" data-a="'+n+'" aria-label="Sau">›</button></div>'}
+function empty(msg,btn,act){return '<div class="card es"><p>'+msg+'</p>'+(btn?'<button class="btn" data-a="'+act+'">'+btn+'</button>':'')+'</div>'}
+
+function dataCount(){let n=0;Object.keys(S.log).forEach(k=>n+=Object.keys(S.log[k]).length);return n+Object.keys(S.sleep).length+Object.keys(S.mood).length}
+function banner(){
+  if(dataCount()<7||S.snooze===iso(today()))return '';
+  if(S.lastBackup&&Date.now()-S.lastBackup<7*864e5)return '';
+  return '<div class="ban"><p><b>Nhớ sao lưu dữ liệu.</b> '+(S.lastBackup?'Đã hơn 7 ngày chưa sao lưu.':'Bạn chưa sao lưu lần nào.')+' Dữ liệu chỉ nằm trên điện thoại này.</p><div><button class="btn s" data-a="goBackup">Sao lưu ngay</button><button class="btn s g" data-a="snooze">Để sau</button></div></div>';
 }
-function head(title,sub,prev,next){
-  return '<div class="top"><h1>'+title+'</h1><div class="nav"><button class="nb" data-a="'+prev+'" aria-label="Trước">‹</button><button class="nb" data-a="'+next+'" aria-label="Sau">›</button></div></div><p class="sub">'+sub+'</p>';
-}
+
 function vToday(){
-  const d=cur,isT=iso(d)===iso(today());
-  const ds=S.habits.filter(h=>h.f==='d'),ws=S.habits.filter(h=>h.f==='w'),ms=S.habits.filter(h=>h.f==='m');
-  const all=S.habits.filter(h=>true);
-  const nd=all.filter(h=>done(h,d)).length;
-  const pct=all.length?Math.round(nd/all.length*100):0;
-  const fn=S.fun.filter(f=>f.date===iso(d));
-  let h=head(isT?'Hôm nay':WDF[(d.getDay()+6)%7],(isT?WDF[(d.getDay()+6)%7]+', ':'')+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' · '+nd+'/'+all.length+' xong','prevD','nextD');
-  h+='<div class="bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>';
-  const sec=(t,a)=>a.length?'<h2>'+t+'</h2>'+a.map(x=>habRow(x,d)).join(''):'';
-  h+=sec('Hằng ngày',ds)+sec('Tuần này',ws)+sec('Tháng này',ms);
-  if(!all.length)h+='<p class="empty">Chưa có thói quen nào. Vào tab Quản lý để thêm.</p>';
-  h+='<h2>Việc vui hôm nay</h2>'+funRows(fn);
-  if(!fn.length)h+='<p class="empty">Chưa có. Thêm một việc để không quên làm điều bạn thích.</p>';
+  const d=ui.cur,k=iso(d),isT=k===iso(today());
+  const hs=S.habits,tot=hs.length,nd=hs.filter(h=>done(h,d)).length,left=tot-nd;
+  let h=banner();
+  h+='<div class="hero"><div class="ringw">'+ring(tot?nd/tot:0)+'<b>'+nd+'/'+tot+'</b></div><div><h1>'+(isT?'Hôm nay':WDF[wdi(d)])+'</h1><p class="sub">'+(isT?WDF[wdi(d)]+', ':'')+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+'</p><p class="msg">'+(!tot?'Thêm thói quen đầu tiên nhé':left===0?'Xong hết rồi, tuyệt vời!':'Còn '+left+' việc nữa')+'</p>'+(isT?'':'<button class="btn s g" style="margin-top:8px" data-a="goToday">Về hôm nay</button>')+'</div></div>';
+  const m=mon(d);
+  h+='<div class="strip"><button class="nb" data-a="stripP" aria-label="Tuần trước">‹</button>'+Array.from({length:7},(_,i)=>{const x=addD(m,i),on=iso(x)===k;return '<button class="dy'+(on?' on':'')+(iso(x)===iso(today())?' td':'')+'" data-a="pick" data-d="'+iso(x)+'" aria-pressed="'+on+'" aria-label="'+WDF[i]+' '+x.getDate()+'"><span>'+WD[i]+'</span><b>'+x.getDate()+'</b><i style="--p:'+Math.round(dayRatio(x)*100)+'%"></i></button>'}).join('')+'<button class="nb" data-a="stripN" aria-label="Tuần sau">›</button></div>';
+  if(!tot)h+=empty('Chưa có thói quen nào. Bắt đầu với 3 đến 5 việc nhỏ bạn muốn làm đều đặn.','Thêm thói quen đầu tiên','addHabit');
+  const grp=(t,a)=>a.length?'<h2>'+t+'<span>'+a.filter(x=>done(x,d)).length+'/'+a.length+'</span></h2>'+a.map(x=>hab(x,d)).join(''):'';
+  h+=grp('Hằng ngày',hs.filter(x=>x.f==='d'))+grp('Tuần này',hs.filter(x=>x.f==='w'))+grp('Tháng này',hs.filter(x=>x.f==='m'));
+  const mo=S.mood[k]||{};
+  h+='<h2>Tâm trạng và ghi chú</h2><div class="card"><div class="moods">'+MOODS.map((x,i)=>'<button class="md'+(mo.m===i+1?' on':'')+'" data-a="mood" data-m="'+(i+1)+'" aria-label="'+x[1]+'" aria-pressed="'+(mo.m===i+1)+'">'+x[0]+'</button>').join('')+'</div><textarea id="jn" rows="3" maxlength="500" placeholder="Hôm nay thế nào? Ghi vài dòng..." aria-label="Ghi chú trong ngày">'+esc(mo.n||'')+'</textarea></div>';
+  const fn=S.fun.filter(f=>f.date===k);
+  h+='<h2>Việc vui hôm nay</h2>'+fn.map(f=>'<div class="rw"><button class="hb'+(f.done?' on':'')+'" data-a="funT" data-i="'+f.id+'" aria-pressed="'+!!f.done+'"><span class="ck">'+ICON_CK+'</span><span class="tx">'+esc(f.t)+'</span></button><button class="xb" data-a="funD" data-i="'+f.id+'" aria-label="Xoá '+esc(f.t)+'">✕</button></div>').join('');
+  if(!fn.length)h+='<p class="empty">Chưa có. Thêm một việc bạn thích để không quên làm.</p>';
   h+='<form class="add" data-f="fun"><input id="funin" placeholder="Ví dụ: xem phim, đi cà phê" aria-label="Việc vui mới" maxlength="80"><button class="btn" type="submit">Thêm</button></form>';
   return h;
 }
+
+function vCal(){
+  let h='<div class="top"><h1>Lịch</h1></div>'+seg('sub',[['week','Tuần'],['month','Tháng'],['stats','Thống kê']],ui.sub);
+  if(ui.sub==='week')return h+vWeek();
+  if(ui.sub==='month')return h+vMonth();
+  return h+vStats();
+}
 function vWeek(){
-  const m=mon(cur),days=Array.from({length:7},(_,i)=>addD(m,i));
-  const e=days[6];
+  const m=mon(ui.cur),days=Array.from({length:7},(_,i)=>addD(m,i)),e=days[6];
   const ds=S.habits.filter(h=>h.f==='d'),ws=S.habits.filter(h=>h.f==='w');
   let tot=0,ok=0;
-  let t='<table><tr><th class="hn"></th>'+days.map((x,i)=>'<th>'+WD[i]+'<br>'+x.getDate()+'</th>').join('')+'</tr>';
+  let t='<table><tr><th class="hn"></th>'+days.map((x,i)=>'<th'+(iso(x)===iso(today())?' class="t"':'')+'>'+WD[i]+'<br>'+x.getDate()+'</th>').join('')+'</tr>';
   ds.forEach(h=>{t+='<tr><td class="n">'+esc(h.name)+'</td>'+days.map(x=>{const on=done(h,x);tot++;if(on)ok++;return '<td><button class="c'+(on?' on':'')+'" data-a="tog" data-h="'+h.id+'" data-d="'+iso(x)+'" aria-label="'+esc(h.name)+' '+x.getDate()+'/'+(x.getMonth()+1)+'" aria-pressed="'+on+'">'+(on?'✓':'')+'</button></td>'}).join('')+'</tr>'});
   t+='</table>';
-  let h=head('Tuần',m.getDate()+'/'+(m.getMonth()+1)+' – '+e.getDate()+'/'+(e.getMonth()+1)+' · '+(tot?Math.round(ok/tot*100):0)+'% thói quen hằng ngày','prevW','nextW');
-  h+=ds.length?'<div class="card">'+t+'</div>':'<p class="empty">Chưa có thói quen hằng ngày.</p>';
-  if(ws.length)h+='<h2>Hằng tuần</h2>'+ws.map(x=>habRow(x,m)).join('');
+  let h=navrow(m.getDate()+'/'+(m.getMonth()+1)+' – '+e.getDate()+'/'+(e.getMonth()+1)+'<div class="st">'+(tot?Math.round(ok/tot*100):0)+'% hằng ngày</div>','calP','calN');
+  h+=ds.length?'<div class="card">'+t+'</div>':empty('Chưa có thói quen hằng ngày.','Thêm thói quen','addHabit');
+  if(ws.length)h+='<h2>Hằng tuần</h2>'+ws.map(x=>hab(x,m)).join('');
   const fn=S.fun.filter(f=>f.date>=iso(m)&&f.date<=iso(e)).sort((a,b)=>a.date<b.date?-1:1);
-  h+='<h2>Việc vui trong tuần</h2>'+funRows(fn);
-  if(!fn.length)h+='<p class="empty">Chưa có việc vui nào trong tuần này.</p>';
+  if(fn.length)h+='<h2>Việc vui trong tuần</h2>'+fn.map(f=>'<div class="rw"><button class="hb'+(f.done?' on':'')+'" data-a="funT" data-i="'+f.id+'" aria-pressed="'+!!f.done+'"><span class="ck">'+ICON_CK+'</span><span class="tx">'+esc(f.t)+'</span><span class="chip">'+prs(f.date).getDate()+'/'+(prs(f.date).getMonth()+1)+'</span></button></div>').join('');
   return h;
 }
 function vMonth(){
-  const y=cur.getFullYear(),mo=cur.getMonth(),n=mk(y,mo+1,0).getDate();
-  const first=(mk(y,mo,1).getDay()+6)%7;
-  let h=head('Tháng '+(mo+1),'Năm '+y,'prevM','nextM');
+  const y=ui.cur.getFullYear(),mo=ui.cur.getMonth(),n=mk(y,mo+1,0).getDate(),first=wdi(mk(y,mo,1));
+  let h=navrow('Tháng '+(mo+1)+'/'+y,'calP','calN');
   S.habits.forEach(hb=>{
     if(hb.f==='d'){
       let c=0,cells='';
       for(let i=0;i<first;i++)cells+='<i></i>';
       for(let d=1;d<=n;d++){const x=mk(y,mo,d),on=done(hb,x);if(on)c++;cells+='<button class="'+(on?'on':'')+'" data-a="tog" data-h="'+hb.id+'" data-d="'+iso(x)+'" aria-pressed="'+on+'" aria-label="Ngày '+d+'">'+d+'</button>'}
-      h+='<div class="card"><div class="ch"><b>'+esc(hb.name)+'</b><span class="st">'+c+'/'+n+' ngày '+stTxt(hb)+'</span></div><div class="cal">'+cells+'</div></div>';
+      h+='<div class="card"><div class="ch"><b>'+esc(hb.name)+'</b><span class="st">'+c+'/'+n+' ngày</span></div><div class="cal">'+cells+'</div></div>';
     }else if(hb.f==='w'){
-      let b='',c=0,m=mon(mk(y,mo,1));
-      if(m.getMonth()!==mo&&m.getFullYear()*12+m.getMonth()<y*12+mo)m=addD(m,7);
-      for(;m.getMonth()===mo&&m.getFullYear()===y;m=addD(m,7)){const on=done(hb,m);if(on)c++;b+='<button class="'+(on?'on':'')+'" data-a="tog" data-h="'+hb.id+'" data-d="'+iso(m)+'" aria-pressed="'+on+'">Từ '+m.getDate()+'/'+(m.getMonth()+1)+'</button>'}
-      h+='<div class="card"><div class="ch"><b>'+esc(hb.name)+'</b><span class="st">tuần '+stTxt(hb)+'</span></div><div class="wk">'+b+'</div></div>';
+      let b='',m=mon(mk(y,mo,1));
+      if(m.getMonth()!==mo)m=addD(m,7);
+      for(;m.getMonth()===mo;m=addD(m,7)){const on=done(hb,m);b+='<button class="'+(on?'on':'')+'" data-a="tog" data-h="'+hb.id+'" data-d="'+iso(m)+'" aria-pressed="'+on+'">Từ '+m.getDate()+'/'+(m.getMonth()+1)+'</button>'}
+      h+='<div class="card"><div class="ch"><b>'+esc(hb.name)+'</b><span class="st">hằng tuần</span></div><div class="wk">'+b+'</div></div>';
     }else{
       const x=mk(y,mo,1),on=done(hb,x);
-      h+='<div class="card"><div class="ch"><b>'+esc(hb.name)+'</b><span class="st">tháng '+stTxt(hb)+'</span></div><div class="wk"><button class="'+(on?'on':'')+'" data-a="tog" data-h="'+hb.id+'" data-d="'+iso(x)+'" aria-pressed="'+on+'">'+(on?'✓ Đã xong':'Đánh dấu xong')+'</button></div></div>';
+      h+='<div class="card"><div class="ch"><b>'+esc(hb.name)+'</b><span class="st">hằng tháng</span></div><div class="wk"><button class="'+(on?'on':'')+'" data-a="tog" data-h="'+hb.id+'" data-d="'+iso(x)+'" aria-pressed="'+on+'">'+(on?'✓ Đã xong':'Đánh dấu xong')+'</button></div></div>';
     }
   });
-  if(!S.habits.length)h+='<p class="empty">Chưa có thói quen nào.</p>';
+  if(!S.habits.length)h+=empty('Chưa có thói quen nào.','Thêm thói quen','addHabit');
+  return h;
+}
+function avg(days,fn){let t=0,n=0;for(let i=0;i<days;i++){const v=fn(addD(today(),-i));if(v){t+=v;n++}}return n?t/n:0}
+function slDur(e){if(!e||!e.b||!e.w)return null;const m=t=>{const p=t.split(':');return +p[0]*60+ +p[1]};const d=(m(e.w)-m(e.b)+1440)%1440;return d||null}
+function fmtDur(d){return Math.floor(d/60)+' giờ'+(d%60?' '+d%60+' phút':'')}
+function vStats(){
+  const ds=S.habits.filter(h=>h.f==='d');
+  const m=mon(addD(today(),-28));
+  let h='<h2>5 tuần gần nhất</h2><div class="card"><div class="heat">'+WD.map(x=>'<span class="lb">'+x+'</span>').join('');
+  for(let i=0;i<35;i++){const x=addD(m,i),fut=x>today(),r=ds.length?dayRatio(x):0;h+='<span title="'+iso(x)+'">'+(!fut&&r>0?'<i style="opacity:'+(.25+.75*r).toFixed(2)+'"></i>':'')+'<em'+(!fut&&r>=.6?' style="color:var(--okt)"':'')+'>'+(fut?'':x.getDate())+'</em></span>'}
+  h+='</div><p class="st" style="margin:10px 0 0">Ô càng đậm là bạn càng làm xong nhiều thói quen hằng ngày.</p></div>';
+  h+='<h2>Từng thói quen</h2>';
+  if(!S.habits.length)h+=empty('Chưa có thói quen để thống kê.','Thêm thói quen','addHabit');
+  else h+='<div class="card">'+S.habits.map(x=>{const r=rate(x),p=Math.round(r.c/r.n*100);return '<div class="sr"><div class="ch"><b>'+esc(x.name)+'</b><span class="st">'+p+'%</span></div><div class="pb" role="img" aria-label="'+p+'%"><i style="width:'+p+'%"></i></div><div class="st" style="margin-top:4px">'+r.c+'/'+r.n+' '+r.u+' gần nhất · chuỗi '+streak(x)+' · dài nhất '+bestStreak(x)+' '+UNIT[x.f]+'</div></div>'}).join('')+'</div>';
+  const s7=avg(7,x=>(slDur(S.sleep[iso(x)])||0)),s30=avg(30,x=>(slDur(S.sleep[iso(x)])||0));
+  const m7=avg(7,x=>(S.mood[iso(x)]||{}).m||0),m30=avg(30,x=>(S.mood[iso(x)]||{}).m||0);
+  h+='<h2>Giấc ngủ và tâm trạng</h2><div class="two"><div class="card"><div class="st">Ngủ trung bình 7 đêm</div><div class="big">'+(s7?(s7/60).toFixed(1)+' giờ':'–')+'</div><div class="st">30 đêm: '+(s30?(s30/60).toFixed(1)+' giờ':'–')+'</div></div><div class="card"><div class="st">Tâm trạng 7 ngày</div><div class="big">'+(m7?m7.toFixed(1)+'/5':'–')+'</div><div class="st">30 ngày: '+(m30?m30.toFixed(1)+'/5':'–')+'</div></div></div>';
   return h;
 }
 
-function slDur(e){if(!e||!e.b||!e.w)return null;const m=t=>{const p=t.split(':');return +p[0]*60+ +p[1]};const d=(m(e.w)-m(e.b)+1440)%1440;return d||null}
-function fmtDur(d){return Math.floor(d/60)+' giờ'+(d%60?' '+d%60+' phút':'')}
-function vSleep(){
-  const k=iso(cur),e=S.sleep[k]||{},d=slDur(e);
-  let h=head('Giấc ngủ','Đêm ngủ, thức dậy sáng '+cur.getDate()+'/'+(cur.getMonth()+1)+'/'+cur.getFullYear(),'prevD','nextD');
-  h+='<form data-f="sleep"><div class="sl"><label>Giờ đi ngủ<input type="time" id="sb" value="'+(e.b||'23:00')+'" required></label><label>Giờ thức dậy<input type="time" id="sw" value="'+(e.w||'06:30')+'" required></label></div>';
-  h+='<div class="sl"><label>Chất lượng giấc ngủ<select id="sq">'+[['','Chưa chọn'],['5','5 - Rất tốt'],['4','4 - Tốt'],['3','3 - Bình thường'],['2','2 - Kém'],['1','1 - Rất kém']].map(o=>'<option value="'+o[0]+'"'+(String(e.q||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><label>&nbsp;<button class="btn" type="submit" style="height:48px">Lưu</button></label></div></form>';
-  if(d)h+='<div class="card"><div class="st">Đêm này bạn ngủ</div><div class="big">'+fmtDur(d)+'</div></div>';
-  const days=Array.from({length:7},(_,i)=>addD(cur,i-6));
-  let tot=0,n=0;
-  const W=320,H=170,L=26,R=14,T=16,B=34,iw=W-L-R,ih=H-T-B;
-  const X=i=>L+i*iw/6,Y=v=>T+(1-Math.min(v,12)/12)*ih;
-  let g='',path='',dots='',lab='',run=[];
-  [0,4,8,12].forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-5)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+v+'</text>'});
+function lineChart(n){
+  const days=Array.from({length:n},(_,i)=>addD(ui.cur,i-(n-1)));
+  const W=320,H=170,L=26,R=14,T=18,B=34,iw=W-L-R,ih=H-T-B;
+  const X=i=>L+i*iw/(n-1),Y=v=>T+(1-Math.min(v,12)/12)*ih;
+  let g='',path='',dots='',lab='',run=[],tot=0,c=0;
+  [0,4,8,12].forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-5)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+v+'</text>'});
   const flush=()=>{if(run.length>1)path+='<polyline points="'+run.join(' ')+'" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';run=[]};
+  const every=n<=7?1:n<=14?2:5;
   days.forEach((x,i)=>{
     const du=slDur(S.sleep[iso(x)]);
-    lab+='<text x="'+X(i)+'" y="'+(H-16)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+WD[(x.getDay()+6)%7]+'</text><text x="'+X(i)+'" y="'+(H-3)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+x.getDate()+'</text>';
-    if(du){tot+=du;n++;const hh=du/60;run.push(X(i).toFixed(1)+','+Y(hh).toFixed(1));dots+='<circle cx="'+X(i)+'" cy="'+Y(hh)+'" r="4.5" fill="var(--ok)"/><text x="'+X(i)+'" y="'+(Y(hh)-9)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">'+hh.toFixed(1)+'</text>'}
+    if(i%every===0||i===n-1)lab+='<text x="'+X(i)+'" y="'+(H-16)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+WD[wdi(x)]+'</text><text x="'+X(i)+'" y="'+(H-3)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+x.getDate()+'</text>';
+    if(du){tot+=du;c++;const hh=du/60;run.push(X(i).toFixed(1)+','+Y(hh).toFixed(1));dots+='<circle cx="'+X(i)+'" cy="'+Y(hh)+'" r="'+(n<=7?4.5:2.5)+'" fill="var(--ok)"/>'+(n<=7?'<text x="'+X(i)+'" y="'+(Y(hh)-9)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">'+hh.toFixed(1)+'</text>':'')}
     else flush();
   });
   flush();
-  const svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Biểu đồ đường giờ ngủ 7 đêm gần nhất" style="display:block;margin-top:8px">'+g+path+dots+lab+'</svg>';
-  h+='<h2>7 đêm gần nhất</h2><div class="card"><div class="st">'+(n?'Trung bình '+fmtDur(Math.round(tot/n))+' · số giờ ngủ mỗi đêm':'Chưa có dữ liệu trong 7 đêm này')+'</div>'+svg+'</div>';
-  if(S.sleep[k])h+='<button class="btn o" data-a="slDel">Xoá dữ liệu đêm này</button>';
+  return {avg:c?tot/c:0,c:c,svg:'<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Biểu đồ đường giờ ngủ" style="display:block;margin-top:8px">'+g+path+dots+lab+'</svg>'};
+}
+function vSleep(){
+  const k=iso(ui.cur),e=S.sleep[k]||{},d=slDur(e);
+  let h='<div class="top"><h1>Giấc ngủ</h1></div>'+navrow('Sáng '+ui.cur.getDate()+'/'+(ui.cur.getMonth()+1)+'<div class="st">'+WDF[wdi(ui.cur)]+'</div>','prevD','nextD');
+  h+='<div class="card"><form data-f="sleep"><div class="two"><label class="fl">Giờ đi ngủ<input type="time" id="sb" value="'+(e.b||'23:00')+'" required></label><label class="fl">Giờ thức dậy<input type="time" id="sw" value="'+(e.w||'06:30')+'" required></label></div><label class="fl">Chất lượng giấc ngủ<select id="sq">'+[['','Chưa chọn'],['5','5 - Rất tốt'],['4','4 - Tốt'],['3','3 - Bình thường'],['2','2 - Kém'],['1','1 - Rất kém']].map(o=>'<option value="'+o[0]+'"'+(String(e.q||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><div class="acts"><button class="btn" type="submit">Lưu đêm này</button>'+(S.sleep[k]?'<button class="btn o" type="button" data-a="slDel">Xoá</button>':'')+'</div></form></div>';
+  if(d)h+='<div class="card"><div class="st">Đêm này bạn ngủ</div><div class="big">'+fmtDur(d)+'</div></div>';
+  const ch=lineChart(ui.sleepN);
+  h+='<h2>Biểu đồ</h2>'+seg('sleepN',[[7,'7 đêm'],[30,'30 đêm']],ui.sleepN)+'<div class="card"><div class="st">'+(ch.c?'Trung bình '+fmtDur(Math.round(ch.avg))+' · tính trên '+ch.c+' đêm có dữ liệu':'Chưa có dữ liệu trong khoảng này')+'</div>'+ch.svg+'</div>';
   return h;
 }
-function vSet(){
-  let h='<div class="top"><h1>Quản lý</h1></div><p class="sub">Thêm hoặc xoá thói quen của riêng bạn. Dữ liệu lưu ngay trên trình duyệt của điện thoại này.</p>';
-  ['d','w','m'].forEach(f=>{
-    const a=S.habits.filter(x=>x.f===f);
-    if(!a.length)return;
-    h+='<h2>'+LBL[f]+'</h2>'+a.map(x=>'<div class="del"><span class="tx">'+esc(x.name)+'</span>'+(pend===x.id?'<button class="x" data-a="del2" data-h="'+x.id+'">Xoá hẳn?</button><button class="x" style="color:var(--mute)" data-a="cancel">Giữ lại</button>':'<button class="x" data-a="del" data-h="'+x.id+'" aria-label="Xoá '+esc(x.name)+'">Xoá</button>')+'</div>').join('');
+
+function vGoals(){
+  let h='<div class="top"><h1>Mục tiêu</h1><button class="btn s" data-a="addGoal">+ Thêm</button></div>';
+  if(!S.goals.length)return h+empty('Đặt một mục tiêu có con số, ví dụ "Làm 20 đề TOEIC" hoặc "Chạy 50 km trong tháng".','Thêm mục tiêu đầu tiên','addGoal');
+  S.goals.forEach(g=>{
+    const p=g.target>0?Math.min(100,Math.round(g.cur/g.target*100)):0,ok=g.cur>=g.target;
+    h+='<div class="card gc"><div class="ch"><b>'+(ok?'✓ ':'')+esc(g.t)+'</b><span class="st">'+p+'%</span></div><div class="pb" role="img" aria-label="'+p+'%"><i style="width:'+p+'%"></i></div><div class="ch" style="margin-bottom:8px"><span class="big" style="font-size:22px">'+g.cur+'<span class="st"> / '+g.target+(g.unit?' '+esc(g.unit):'')+'</span></span></div><div class="gact"><button class="btn g" data-a="gAdd" data-i="'+g.id+'" data-n="-1" aria-label="Giảm 1">−1</button><button class="btn" data-a="gAdd" data-i="'+g.id+'" data-n="1">+1</button><button class="btn" data-a="gAdd" data-i="'+g.id+'" data-n="5">+5</button><button class="btn g" data-a="editGoal" data-i="'+g.id+'">Sửa</button></div></div>';
   });
-  h+='<h2>Thêm thói quen</h2><form class="add" data-f="habit"><input id="hin" placeholder="Tên thói quen" aria-label="Tên thói quen" maxlength="60"><select id="hf" aria-label="Tần suất"><option value="d">Ngày</option><option value="w">Tuần</option><option value="m">Tháng</option></select></form><form class="add" data-f="habit"><button class="btn" style="flex:1" type="submit">Thêm thói quen</button></form>';
   return h;
 }
-function render(){
-  const v={today:vToday,week:vWeek,month:vMonth,sleep:vSleep,set:vSet}[view]();
-  const keep=document.activeElement&&document.activeElement.id,val=keep?document.activeElement.value:'';
-  document.getElementById('app').innerHTML=v;
-  const tabs=[['today','Hôm nay'],['week','Tuần'],['month','Tháng'],['sleep','Ngủ'],['set','Quản lý']];
-  document.getElementById('nav').innerHTML=tabs.map(t=>'<button data-a="tab" data-v="'+t[0]+'" class="'+(view===t[0]?'a':'')+'"'+(view===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>').join('');
-  if(keep){const e=document.getElementById(keep);if(e){e.value=val;e.focus()}}
+
+function vSet(){
+  let h='<div class="top"><h1>Cài đặt</h1></div><h2>Thói quen</h2>';
+  if(!S.habits.length)h+='<p class="empty">Chưa có thói quen nào.</p>';
+  S.habits.forEach((x,i)=>{
+    h+='<div class="li"><span class="tx">'+esc(x.name)+'</span><span class="tag">'+FRQ[x.f]+'</span>';
+    if(ui.pend==='h:'+x.id)h+='<button class="btn o s" data-a="delH2" data-h="'+x.id+'">Xoá hẳn?</button><button class="btn g s" data-a="cancel">Giữ</button>';
+    else h+='<button class="ib" data-a="up" data-h="'+x.id+'" aria-label="Lên"'+(i?'':' disabled style="opacity:.3"')+'>↑</button><button class="ib" data-a="down" data-h="'+x.id+'" aria-label="Xuống"'+(i<S.habits.length-1?'':' disabled style="opacity:.3"')+'>↓</button><button class="ib" data-a="editHabit" data-h="'+x.id+'" aria-label="Sửa '+esc(x.name)+'">✎</button><button class="ib" style="color:var(--warn)" data-a="delH" data-h="'+x.id+'" aria-label="Xoá '+esc(x.name)+'">✕</button>';
+    h+='</div>';
+  });
+  h+='<button class="btn g" style="width:100%;margin-top:4px" data-a="addHabit">+ Thêm thói quen</button>';
+  h+='<h2>Giao diện</h2>'+seg('theme',[['auto','Theo máy'],['light','Sáng'],['dark','Tối']],S.theme);
+  h+='<h2 id="bk">Sao lưu và khôi phục</h2><div class="card"><p class="st" style="margin:0 0 10px">Sao lưu lần cuối: '+(S.lastBackup?new Date(S.lastBackup).toLocaleString('vi-VN'):'chưa từng')+'</p><div class="acts"><button class="btn" data-a="export">Tải file</button><button class="btn g" data-a="copy">Sao chép</button></div><p class="note">Tải file lưu vào mục Tải xuống của điện thoại. Nếu nút tải không hoạt động, dùng Sao chép rồi dán vào ghi chú của bạn.</p></div>';
+  if(ui.imp){
+    const o=ui.imp;
+    h+='<div class="card" style="border-color:var(--warn)"><p style="margin:0 0 10px"><b>Khôi phục bản sao lưu này?</b><br><span class="st">'+o.habits.length+' thói quen, '+o.goals.length+' mục tiêu, '+Object.keys(o.sleep).length+' đêm ngủ. Dữ liệu hiện tại sẽ bị thay thế.</span></p><div class="acts"><button class="btn o" data-a="impOk">Khôi phục</button><button class="btn g" data-a="impNo">Huỷ</button></div></div>';
+  }
+  h+='<div class="card"><div class="st" style="margin-bottom:8px">Khôi phục từ file hoặc văn bản đã sao lưu</div><button class="btn g" style="width:100%;margin-bottom:10px" data-a="pickFile">Chọn file .json</button><form data-f="imptxt"><textarea id="impt" rows="3" placeholder="Hoặc dán nội dung sao lưu vào đây" aria-label="Dán nội dung sao lưu"></textarea><button class="btn g" type="submit" style="width:100%;margin-top:8px">Khôi phục từ văn bản</button></form></div>';
+  h+='<p class="note">Thói quen v3 · dữ liệu lưu trên trình duyệt của máy này.</p>';
+  return h;
 }
-const prs=s=>{const p=s.split('-');return mk(+p[0],+p[1]-1,+p[2])};
+
+function sheetHtml(){
+  const s=ui.sheet;if(!s)return '';
+  let b='';
+  if(s.k==='habit'){
+    const e=s.id?S.habits.find(x=>x.id===s.id):null;
+    b='<h3>'+(e?'Sửa thói quen':'Thêm thói quen')+'</h3><form data-f="habit" data-id="'+(e?e.id:'')+'"><label class="fl">Tên thói quen<input id="sn" value="'+(e?esc(e.name):'')+'" maxlength="60" placeholder="Ví dụ: Đọc sách 10 phút" required autocomplete="off"></label><div class="fl">Tần suất</div><div class="seg pills">'+[['d','Hằng ngày'],['w','Hằng tuần'],['m','Hằng tháng']].map(o=>'<label><input type="radio" name="hf" value="'+o[0]+'"'+((e?e.f:'d')===o[0]?' checked':'')+(e?' disabled':'')+'><span>'+o[1]+'</span></label>').join('')+'</div>'+(e?'<p class="note">Không đổi được tần suất sau khi tạo. Muốn đổi thì xoá và thêm lại.</p>':'<p class="note">Gợi ý: việc nhỏ, cụ thể, tick được trong vài giây.</p>')+'<div class="acts"><button type="button" class="btn g" data-a="closeSheet">Huỷ</button><button class="btn" type="submit">Lưu</button></div></form>';
+  }else{
+    const e=s.id?S.goals.find(x=>x.id===s.id):null;
+    b='<h3>'+(e?'Sửa mục tiêu':'Thêm mục tiêu')+'</h3><form data-f="goal" data-id="'+(e?e.id:'')+'"><label class="fl">Tên mục tiêu<input id="gn" value="'+(e?esc(e.t):'')+'" maxlength="60" placeholder="Ví dụ: Làm đề TOEIC" required autocomplete="off"></label><div class="two"><label class="fl">Mục tiêu (số)<input id="gt" type="number" inputmode="decimal" min="1" step="any" value="'+(e?e.target:'')+'" required></label><label class="fl">Đơn vị<input id="gu" value="'+(e?esc(e.unit||''):'')+'" maxlength="12" placeholder="đề, km..."></label></div>'+(e?'<label class="fl">Đã làm được<input id="gc" type="number" inputmode="decimal" min="0" step="any" value="'+e.cur+'"></label>':'')+'<div class="acts"><button type="button" class="btn g" data-a="closeSheet">Huỷ</button><button class="btn" type="submit">Lưu</button></div>'+(e?(ui.pend==='g:'+e.id?'<div class="acts"><button type="button" class="btn o" data-a="delG2" data-i="'+e.id+'">Xoá hẳn mục tiêu này?</button></div>':'<div class="acts"><button type="button" class="btn o" data-a="delG" data-i="'+e.id+'">Xoá mục tiêu</button></div>'):'')+'</form>';
+  }
+  return '<div class="bk" data-a="backdrop"><div class="sheet" role="dialog" aria-modal="true">'+b+'</div></div>';
+}
+
+const IC={
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  sleep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
+  goal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+  set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'
+};
+const TABS=[['today','Hôm nay',IC.today],['cal','Lịch',IC.cal],['sleep','Ngủ',IC.sleep],['goal','Mục tiêu',IC.goal],['set','Cài đặt',IC.set]];
+function render(keepScroll){
+  const y=window.scrollY;
+  const root=document.documentElement;
+  if(S.theme==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',S.theme);
+  document.getElementById('app').innerHTML={today:vToday,cal:vCal,sleep:vSleep,goal:vGoals,set:vSet}[ui.tab]();
+  document.getElementById('nav').innerHTML=TABS.map(t=>'<button data-a="tab" data-v="'+t[0]+'" class="'+(ui.tab===t[0]?'a':'')+'"'+(ui.tab===t[0]?' aria-current="page"':'')+'>'+t[2]+'<span>'+t[1]+'</span></button>').join('');
+  document.getElementById('fab').hidden=!(ui.tab==='today'&&S.habits.length&&!ui.sheet);
+  document.getElementById('sheet').innerHTML=sheetHtml();
+  if(ui.sheet&&ui.focus){const i=document.querySelector('.sheet input:not([type=radio])');if(i)i.focus();ui.focus=false}
+  if(keepScroll)window.scrollTo(0,y);
+}
+function go(fn){fn();render(true)}
+
+function exportData(){
+  const txt=JSON.stringify(S);
+  try{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='thoi-quen-'+iso(today())+'.json';document.body.appendChild(a);a.click();a.remove();
+    S.lastBackup=Date.now();save();toast('Đã tạo file sao lưu. Xem trong mục Tải xuống.');
+  }catch(e){toast('Không tải được file. Hãy dùng nút Sao chép.')}
+}
+function copyData(){
+  const txt=JSON.stringify(S);
+  const ok=()=>{S.lastBackup=Date.now();save();toast('Đã sao chép. Dán vào ghi chú để giữ.');render(true)};
+  try{navigator.clipboard.writeText(txt).then(ok).catch(()=>toast('Không sao chép được trên trình duyệt này.'))}catch(e){toast('Không sao chép được trên trình duyệt này.')}
+}
+function parseImport(text){
+  try{
+    const o=JSON.parse(text);
+    if(!o||!Array.isArray(o.habits)||typeof o.log!=='object')throw 0;
+    ui.imp=norm(o);ui.tab='set';render(true);
+  }catch(e){toast('Nội dung sao lưu không hợp lệ.')}
+}
+
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
-  const a=b.dataset.a;
-  if(a==='tab'){view=b.dataset.v;cur=today();pend=null;window.scrollTo(0,0)}
-  else if(a==='tog'){const h=S.habits.find(x=>x.id===b.dataset.h);tog(h,prs(b.dataset.d))}
-  else if(a==='fun'){const f=S.fun.find(x=>x.id===b.dataset.i);f.done=!f.done;save()}
-  else if(a==='prevD')cur=addD(cur,-1);
-  else if(a==='nextD')cur=addD(cur,1);
-  else if(a==='prevW')cur=addD(cur,-7);
-  else if(a==='nextW')cur=addD(cur,7);
-  else if(a==='prevM')cur=mk(cur.getFullYear(),cur.getMonth()-1,1);
-  else if(a==='nextM')cur=mk(cur.getFullYear(),cur.getMonth()+1,1);
-  else if(a==='slDel'){delete S.sleep[iso(cur)];save()}
-  else if(a==='del')pend=b.dataset.h;
-  else if(a==='cancel')pend=null;
-  else if(a==='del2'){S.habits=S.habits.filter(x=>x.id!==b.dataset.h);delete S.log[b.dataset.h];pend=null;save()}
-  render();
+  const a=b.dataset.a,D=b.dataset;
+  if(a==='backdrop'&&e.target!==b)return;
+  if(a==='undo'){if(snap){S=norm(JSON.parse(snap));save();snap=null}ui.toast=null;drawToast();render(true);return}
+  if(a==='export'){exportData();render(true);return}
+  if(a==='copy'){copyData();return}
+  if(a==='pickFile'){document.getElementById('impf').click();return}
+  if(a==='tab'){ui.tab=D.v;ui.cur=today();ui.pend=null;ui.imp=null;window.scrollTo(0,0);render();return}
+  if(a==='goBackup'){ui.tab='set';render();const t=document.getElementById('bk');if(t)t.scrollIntoView();return}
+  switch(a){
+    case 'seg':
+      if(D.k==='sub')ui.sub=D.v;
+      else if(D.k==='sleepN')ui.sleepN=+D.v;
+      else if(D.k==='theme'){S.theme=D.v;save()}
+      break;
+    case 'pick':ui.cur=prs(D.d);break;
+    case 'goToday':ui.cur=today();break;
+    case 'stripP':ui.cur=addD(ui.cur,-7);break;
+    case 'stripN':ui.cur=addD(ui.cur,7);break;
+    case 'prevD':ui.cur=addD(ui.cur,-1);break;
+    case 'nextD':ui.cur=addD(ui.cur,1);break;
+    case 'calP':ui.cur=ui.sub==='month'?mk(ui.cur.getFullYear(),ui.cur.getMonth()-1,1):addD(ui.cur,-7);break;
+    case 'calN':ui.cur=ui.sub==='month'?mk(ui.cur.getFullYear(),ui.cur.getMonth()+1,1):addD(ui.cur,7);break;
+    case 'tog':tog(S.habits.find(x=>x.id===D.h),prs(D.d));break;
+    case 'mood':{const k=iso(ui.cur);S.mood[k]=S.mood[k]||{};S.mood[k].m=S.mood[k].m===+D.m?0:+D.m;if(!S.mood[k].m&&!S.mood[k].n)delete S.mood[k];save();buzz();break}
+    case 'funT':{const f=S.fun.find(x=>x.id===D.i);f.done=!f.done;save();buzz();break}
+    case 'funD':snapshot();S.fun=S.fun.filter(x=>x.id!==D.i);save();toast('Đã xoá việc vui',1);break;
+    case 'snooze':S.snooze=iso(today());save();break;
+    case 'addHabit':ui.sheet={k:'habit'};ui.focus=true;break;
+    case 'editHabit':ui.sheet={k:'habit',id:D.h};ui.focus=true;break;
+    case 'addGoal':ui.sheet={k:'goal'};ui.focus=true;break;
+    case 'editGoal':ui.sheet={k:'goal',id:D.i};ui.focus=true;break;
+    case 'closeSheet':case 'backdrop':ui.sheet=null;ui.pend=null;break;
+    case 'gAdd':{const g=S.goals.find(x=>x.id===D.i);g.cur=Math.max(0,Math.round((g.cur+ +D.n)*100)/100);save();buzz();break}
+    case 'delG':ui.pend='g:'+D.i;break;
+    case 'delG2':snapshot();S.goals=S.goals.filter(x=>x.id!==D.i);save();ui.sheet=null;ui.pend=null;toast('Đã xoá mục tiêu',1);break;
+    case 'delH':ui.pend='h:'+D.h;break;
+    case 'cancel':ui.pend=null;break;
+    case 'delH2':snapshot();S.habits=S.habits.filter(x=>x.id!==D.h);delete S.log[D.h];save();ui.pend=null;toast('Đã xoá thói quen',1);break;
+    case 'up':case 'down':{const i=S.habits.findIndex(x=>x.id===D.h),j=a==='up'?i-1:i+1;if(j>=0&&j<S.habits.length){const t=S.habits[i];S.habits[i]=S.habits[j];S.habits[j]=t;save()}break}
+    case 'slDel':snapshot();delete S.sleep[iso(ui.cur)];save();toast('Đã xoá dữ liệu đêm này',1);break;
+    case 'impOk':snapshot();S=ui.imp;ui.imp=null;S.lastBackup=S.lastBackup||0;save();toast('Đã khôi phục dữ liệu',1);break;
+    case 'impNo':ui.imp=null;break;
+    default:return;
+  }
+  render(!['tab','addHabit','editHabit','addGoal','editGoal'].includes(a));
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
-  const f=e.target.dataset.f;
-  if(f==='fun'){const i=document.getElementById('funin'),t=i.value.trim();if(t){S.fun.push({id:'f'+Date.now(),date:iso(cur),t:t,done:false});save()}}
-  if(f==='sleep'){const b=document.getElementById('sb').value,w=document.getElementById('sw').value,q=document.getElementById('sq').value;if(b&&w&&slDur({b:b,w:w})){S.sleep[iso(cur)]={b:b,w:w,q:q?+q:0};save()}}
-  if(f==='habit'){const i=document.getElementById('hin'),t=i.value.trim();if(t){S.habits.push({id:'h'+Date.now(),name:t,f:document.getElementById('hf').value});save();i.value=''}}
-  render();
+  const f=e.target.dataset.f,id=e.target.dataset.id,v=i=>{const x=document.getElementById(i);return x?x.value:''};
+  if(f==='fun'){const t=v('funin').trim();if(t){S.fun.push({id:'f'+Date.now(),date:iso(ui.cur),t:t,done:false});save()}}
+  else if(f==='habit'){
+    const t=v('sn').trim();if(!t)return;
+    if(id){const h=S.habits.find(x=>x.id===id);if(h)h.name=t;toast('Đã lưu')}
+    else{const r=e.target.querySelector('input[name=hf]:checked');S.habits.push({id:'h'+Date.now(),name:t,f:r?r.value:'d'});toast('Đã thêm thói quen')}
+    save();ui.sheet=null;
+  }
+  else if(f==='goal'){
+    const t=v('gn').trim(),tg=parseFloat(v('gt'));if(!t||!(tg>0))return;
+    if(id){const g=S.goals.find(x=>x.id===id);if(g){g.t=t;g.target=tg;g.unit=v('gu').trim();const c=parseFloat(v('gc'));g.cur=c>=0?c:g.cur}}
+    else S.goals.push({id:'g'+Date.now(),t:t,target:tg,unit:v('gu').trim(),cur:0});
+    save();ui.sheet=null;ui.pend=null;toast('Đã lưu mục tiêu');
+  }
+  else if(f==='sleep'){
+    const b=v('sb'),w=v('sw'),q=v('sq');
+    if(b&&w&&slDur({b:b,w:w})){S.sleep[iso(ui.cur)]={b:b,w:w,q:q?+q:0};save();toast('Đã lưu giấc ngủ')}
+  }
+  else if(f==='imptxt'){parseImport(v('impt'));return}
+  render(true);
 });
+document.addEventListener('input',e=>{
+  if(e.target.id==='jn'){
+    const k=iso(ui.cur);S.mood[k]=S.mood[k]||{};S.mood[k].n=e.target.value;
+    if(!S.mood[k].n&&!S.mood[k].m)delete S.mood[k];
+    clearTimeout(window._jt);window._jt=setTimeout(save,400);
+  }
+});
+document.getElementById('impf').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>parseImport(String(r.result));r.readAsText(f);e.target.value='';
+});
+document.getElementById('fab').addEventListener('click',()=>{ui.sheet={k:'habit'};ui.focus=true;render(true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet){ui.sheet=null;ui.pend=null;render(true)}});
+addEventListener('pagehide',save);
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
