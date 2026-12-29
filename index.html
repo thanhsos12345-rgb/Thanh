@@ -94,10 +94,26 @@ td.n{text-align:left;font-size:14px;padding-right:6px;overflow:hidden;text-overf
 .wk button{min-width:64px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--mute)}
 .wk button.on{background:var(--ok);border-color:var(--ok);color:var(--okt);font-weight:700}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.heat span{aspect-ratio:1;border-radius:7px;background:var(--line);display:grid;place-items:center;font-size:11px;color:var(--mute);overflow:hidden;position:relative}
-.heat span i{position:absolute;inset:0;background:var(--ok)}
-.heat span em{position:relative;font-style:normal}
-.heat .lb{background:none;aspect-ratio:auto;font-size:12px;font-weight:600}
+.heat .hc{aspect-ratio:1;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute);overflow:hidden;position:relative;border:0;padding:0}
+.heat .hc i{position:absolute;inset:0;background:var(--ok)}
+.heat .hc em{position:relative;font-style:normal}
+.heat .hc.sel{outline:3px solid var(--ink);outline-offset:1px}
+.heat .hc.td em{font-weight:800;text-decoration:underline}
+.heat .hc.fu{background:none;cursor:default}
+.heat .lb{font-size:12px;font-weight:600;text-align:center;color:var(--mute)}
+.leg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin-top:10px}
+.leg i{display:inline-block;width:18px;height:12px;border-radius:4px;background:var(--ok)}
+.sum{display:flex;align-items:center;gap:14px}
+.sum .big{font-size:40px;line-height:1}
+.ul{list-style:none;margin:0;padding:0}
+.ul li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.ul li:first-child{border-top:0}
+.ul .m{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:800}
+.ul .y{background:var(--ok);color:var(--okt)}
+.ul .nn{border:2px solid var(--mute);color:var(--mute)}
+.ul .r{margin-left:auto;font-size:13px;color:var(--mute);text-align:right}
+.lv{font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px;background:var(--soft);color:var(--ink)}
+.q{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:6px 0 0;padding:10px 12px;background:var(--bg);border-radius:12px}
 .pb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .pb i{display:block;height:100%;background:var(--ok);border-radius:4px}
 .sr{margin-bottom:14px}
@@ -284,15 +300,72 @@ function vMonth(){
 function avg(days,fn){let t=0,n=0;for(let i=0;i<days;i++){const v=fn(addD(today(),-i));if(v){t+=v;n++}}return n?t/n:0}
 function slDur(e){if(!e||!e.b||!e.w)return null;const m=t=>{const p=t.split(':');return +p[0]*60+ +p[1]};const d=(m(e.w)-m(e.b)+1440)%1440;return d||null}
 function fmtDur(d){return Math.floor(d/60)+' giờ'+(d%60?' '+d%60+' phút':'')}
+function weekPct(m,upto){
+  const ds=S.habits.filter(h=>h.f==='d');if(!ds.length)return null;
+  let t=0,c=0;
+  for(let i=0;i<7;i++){const x=addD(m,i);if(x>upto)break;ds.forEach(h=>{t++;if(done(h,x))c++})}
+  return t?Math.round(c/t*100):null;
+}
+function lvl(p){return p>=80?'Rất đều':p>=50?'Khá đều':'Cần cố gắng'}
+function dayDetail(k){
+  const d=prs(k),isT=k===iso(today()),fut=d>today();
+  let h='<div class="card"><div class="ch"><b>'+(isT?'Hôm nay, ':'')+WDF[wdi(d)]+' '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+'</b></div>';
+  if(fut)return h+'<p class="empty">Ngày này chưa tới.</p></div>';
+  const ds=S.habits.filter(x=>x.f==='d'),others=S.habits.filter(x=>x.f!=='d');
+  if(ds.length){
+    const nd=ds.filter(x=>done(x,d)).length;
+    h+='<p class="st" style="margin:0 0 4px">Thói quen hằng ngày: làm được '+nd+'/'+ds.length+'</p><ul class="ul">'+ds.map(x=>{const on=done(x,d);return '<li><span class="m '+(on?'y':'nn')+'" aria-hidden="true">'+(on?'✓':'–')+'</span><span>'+esc(x.name)+'</span><span class="r">'+(on?'Đã xong':'Chưa làm')+'</span></li>'}).join('')+'</ul>';
+  }else h+='<p class="empty">Chưa có thói quen hằng ngày.</p>';
+  if(others.length)h+='<p class="st" style="margin:12px 0 4px">Thói quen tuần và tháng (tính theo '+(others.some(x=>x.f==='w')?'tuần':'')+(others.some(x=>x.f==='w')&&others.some(x=>x.f==='m')?' và ':'')+(others.some(x=>x.f==='m')?'tháng':'')+' chứa ngày này)</p><ul class="ul">'+others.map(x=>{const on=done(x,d);return '<li><span class="m '+(on?'y':'nn')+'" aria-hidden="true">'+(on?'✓':'–')+'</span><span>'+esc(x.name)+'</span><span class="r">'+(on?'Đã xong':'Chưa làm')+'</span></li>'}).join('')+'</ul>';
+  const mo=S.mood[k]||{},sl=S.sleep[k],du=slDur(sl);
+  h+='<p class="st" style="margin:12px 0 4px">Tâm trạng và giấc ngủ</p><ul class="ul"><li><span>'+(mo.m?MOODS[mo.m-1][0]+' '+MOODS[mo.m-1][1]:'Chưa ghi tâm trạng')+'</span></li><li><span>'+(du?'Ngủ '+fmtDur(du)+'<span class="st"> ('+sl.b+' → '+sl.w+')</span>':'Chưa ghi giấc ngủ')+'</span>'+(sl&&sl.q?'<span class="r">Chất lượng '+sl.q+'/5</span>':'')+'</li></ul>';
+  if(mo.n)h+='<p class="st" style="margin:12px 0 0">Ghi chú</p><p class="q">'+esc(mo.n)+'</p>';
+  const fn=S.fun.filter(f=>f.date===k);
+  if(fn.length)h+='<p class="st" style="margin:12px 0 4px">Việc vui</p><ul class="ul">'+fn.map(f=>'<li><span class="m '+(f.done?'y':'nn')+'" aria-hidden="true">'+(f.done?'✓':'–')+'</span><span>'+esc(f.t)+'</span><span class="r">'+(f.done?'Đã xong':'Chưa làm')+'</span></li>').join('')+'</ul>';
+  h+='<button class="btn g" style="width:100%;margin-top:14px" data-a="editDay" data-d="'+k+'">Mở ngày này để chỉnh sửa</button></div>';
+  return h;
+}
 function vStats(){
-  const ds=S.habits.filter(h=>h.f==='d');
-  const m=mon(addD(today(),-28));
-  let h='<h2>5 tuần gần nhất</h2><div class="card"><div class="heat">'+WD.map(x=>'<span class="lb">'+x+'</span>').join('');
-  for(let i=0;i<35;i++){const x=addD(m,i),fut=x>today(),r=ds.length?dayRatio(x):0;h+='<span title="'+iso(x)+'">'+(!fut&&r>0?'<i style="opacity:'+(.25+.75*r).toFixed(2)+'"></i>':'')+'<em'+(!fut&&r>=.6?' style="color:var(--okt)"':'')+'>'+(fut?'':x.getDate())+'</em></span>'}
-  h+='</div><p class="st" style="margin:10px 0 0">Ô càng đậm là bạn càng làm xong nhiều thói quen hằng ngày.</p></div>';
+  const ds=S.habits.filter(h=>h.f==='d'),T=today(),sel=ui.statDay||iso(T);
+  let h='';
+  // Tổng kết bằng lời
+  const m=mon(T),thisP=weekPct(m,T),lastP=weekPct(addD(m,-7),addD(m,-1));
+  h+='<h2>Tổng kết</h2><div class="card">';
+  if(!S.habits.length)h+='<p class="empty">Chưa có thói quen để tổng kết.</p>';
+  else{
+    if(thisP!==null){
+      const df=lastP===null?null:thisP-lastP;
+      h+='<div class="sum"><div class="big">'+thisP+'%</div><div><b>Tuần này</b><div class="st">thói quen hằng ngày đã làm xong'+(df===null?'':df>0?'. Tốt hơn tuần trước '+df+' điểm.':df<0?'. Thấp hơn tuần trước '+(-df)+' điểm.':'. Bằng tuần trước.')+'</div></div></div><div class="pb" style="margin-top:10px" role="img" aria-label="'+thisP+'%"><i style="width:'+thisP+'%"></i></div>';
+    }
+    const rs=S.habits.map(x=>{const r=rate(x);return {n:x.name,p:Math.round(r.c/r.n*100)}}).sort((a,b)=>b.p-a.p);
+    h+='<ul class="ul" style="margin-top:10px">';
+    h+='<li><span>Đều nhất</span><span class="r"><b>'+esc(rs[0].n)+'</b> ('+rs[0].p+'%)</span></li>';
+    if(rs.length>1){const w=rs[rs.length-1];h+='<li><span>Cần chú ý</span><span class="r"><b>'+esc(w.n)+'</b> ('+w.p+'%)</span></li>'}
+    // ngày trong tuần làm tốt nhất (5 tuần)
+    if(ds.length){
+      const sumD=[0,0,0,0,0,0,0],cnt=[0,0,0,0,0,0,0];
+      for(let i=0;i<35;i++){const x=addD(mon(addD(T,-28)),i);if(x>T)break;sumD[wdi(x)]+=dayRatio(x);cnt[wdi(x)]++}
+      let bi=-1,bv=0;sumD.forEach((v,i)=>{const r=cnt[i]?v/cnt[i]:0;if(r>bv){bv=r;bi=i}});
+      if(bi>=0)h+='<li><span>Ngày làm tốt nhất</span><span class="r"><b>'+WDF[bi]+'</b> ('+Math.round(bv*100)+'%)</span></li>';
+    }
+    h+='</ul>';
+  }
+  h+='</div>';
+  // Lịch nhiệt có thể bấm
+  const m0=mon(addD(T,-28));
+  h+='<h2>Chọn một ngày để xem chi tiết</h2><div class="card"><div class="heat">'+WD.map(x=>'<span class="lb">'+x+'</span>').join('');
+  for(let i=0;i<35;i++){
+    const x=addD(m0,i),k=iso(x),fut=x>T;
+    if(fut){h+='<span class="hc fu"></span>';continue}
+    const r=ds.length?dayRatio(x):0;
+    h+='<button class="hc'+(k===sel?' sel':'')+(k===iso(T)?' td':'')+'" data-a="statDay" data-d="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+WDF[wdi(x)]+' '+x.getDate()+'/'+(x.getMonth()+1)+', làm được '+Math.round(r*100)+'%">'+(r>0?'<i style="opacity:'+(.25+.75*r).toFixed(2)+'"></i>':'')+'<em'+(r>=.6?' style="color:var(--okt)"':'')+'>'+x.getDate()+'</em></button>';
+  }
+  h+='</div><div class="leg">Ít <i style="opacity:.25"></i><i style="opacity:.6"></i><i></i> Nhiều · ô càng đậm là làm xong càng nhiều thói quen hằng ngày</div></div>';
+  h+=dayDetail(sel);
+  // Từng thói quen
   h+='<h2>Từng thói quen</h2>';
   if(!S.habits.length)h+=empty('Chưa có thói quen để thống kê.','Thêm thói quen','addHabit');
-  else h+='<div class="card">'+S.habits.map(x=>{const r=rate(x),p=Math.round(r.c/r.n*100);return '<div class="sr"><div class="ch"><b>'+esc(x.name)+'</b><span class="st">'+p+'%</span></div><div class="pb" role="img" aria-label="'+p+'%"><i style="width:'+p+'%"></i></div><div class="st" style="margin-top:4px">'+r.c+'/'+r.n+' '+r.u+' gần nhất · chuỗi '+streak(x)+' · dài nhất '+bestStreak(x)+' '+UNIT[x.f]+'</div></div>'}).join('')+'</div>';
+  else h+='<div class="card">'+S.habits.map(x=>{const r=rate(x),p=Math.round(r.c/r.n*100);return '<div class="sr"><div class="ch"><b>'+esc(x.name)+'</b><span class="lv">'+lvl(p)+'</span></div><div class="pb" role="img" aria-label="'+p+'%"><i style="width:'+p+'%"></i></div><div class="st" style="margin-top:4px">Làm được '+r.c+'/'+r.n+' '+r.u+' gần nhất ('+p+'%) · chuỗi hiện tại '+streak(x)+' · dài nhất '+bestStreak(x)+' '+UNIT[x.f]+'</div></div>'}).join('')+'</div>';
   const s7=avg(7,x=>(slDur(S.sleep[iso(x)])||0)),s30=avg(30,x=>(slDur(S.sleep[iso(x)])||0));
   const m7=avg(7,x=>(S.mood[iso(x)]||{}).m||0),m30=avg(30,x=>(S.mood[iso(x)]||{}).m||0);
   h+='<h2>Giấc ngủ và tâm trạng</h2><div class="two"><div class="card"><div class="st">Ngủ trung bình 7 đêm</div><div class="big">'+(s7?(s7/60).toFixed(1)+' giờ':'–')+'</div><div class="st">30 đêm: '+(s30?(s30/60).toFixed(1)+' giờ':'–')+'</div></div><div class="card"><div class="st">Tâm trạng 7 ngày</div><div class="big">'+(m7?m7.toFixed(1)+'/5':'–')+'</div><div class="st">30 ngày: '+(m30?m30.toFixed(1)+'/5':'–')+'</div></div></div>';
@@ -428,6 +501,8 @@ document.addEventListener('click',e=>{
       else if(D.k==='theme'){S.theme=D.v;save()}
       break;
     case 'pick':ui.cur=prs(D.d);break;
+    case 'statDay':ui.statDay=D.d;break;
+    case 'editDay':ui.cur=prs(D.d);ui.tab='today';window.scrollTo(0,0);break;
     case 'goToday':ui.cur=today();break;
     case 'stripP':ui.cur=addD(ui.cur,-7);break;
     case 'stripN':ui.cur=addD(ui.cur,7);break;
@@ -457,7 +532,7 @@ document.addEventListener('click',e=>{
     case 'impNo':ui.imp=null;break;
     default:return;
   }
-  render(!['tab','addHabit','editHabit','addGoal','editGoal'].includes(a));
+  render(!['tab','editDay','addHabit','editHabit','addGoal','editGoal'].includes(a));
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
